@@ -1,5 +1,5 @@
 // Everything that is text. Change it here, nothing else needs touching. (Then start the site with START SITE.cmd, or run: node assets/tools/make_plain.mjs)
-export const SITE = { url: 'https://nix-ace.github.io', search: false, title: 'aCe | Unique Artwork', person: 'Arshia Shirvani',      // url = the public address. search: false = search engines are asked not to list it
+export const SITE = { url: 'https://nix-ace.github.io', search: true, title: 'aCe | Unique Artwork', person: 'Arshia Shirvani',      // url = the public address. search: false = search engines are asked not to list it
   credits: ['Robot arms: Franka Emika Panda, Franka Robotics, Apache License 2.0, changed.', 'Props and textures: Poly Haven, CC0.', '3D engine: three.js, MIT License.', 'Fonts: Doto and Archivo, SIL Open Font License 1.1.'] };
 export const HERO = { name: ['UNIQUE ARTWORK'], sub: ['// ACE PORTFOLIO', '2026'],
   body: 'Video editor and designer building films, brands and websites for people who want to be remembered.',

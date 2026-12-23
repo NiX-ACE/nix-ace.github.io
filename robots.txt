@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://nix-ace.github.io/sitemap.xml
