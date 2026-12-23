@@ -37,11 +37,11 @@ const ROWS = [
 export async function createAlley(renderer, { base = './alley/', links = [], onLink = null, headline = ['GOT A PROJECT?', "LET'S MAKE IT MOVE."], sub = 'SEND ME THE IDEA AND THE DEADLINE.', shatter = createShatter(renderer) } = {}) {
   const tl = new THREE.TextureLoader();
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
-  const [cfg, buf, bg, emblem] = await Promise.all([
+  const [cfg, buf, bg, flags] = await Promise.all([
     fetch(base + 'alley.json').then(r => r.json()),
     fetch(base + 'invz.bin').then(r => r.arrayBuffer()),
     tl.loadAsync(base + 'bg.webp'),
-    loadImg(base + 'emblem.svg'),
+    loadImg(base + 'signs.svg'),
   ]);
   bg.colorSpace = THREE.SRGBColorSpace; bg.anisotropy = 8;
 
@@ -181,23 +181,24 @@ export async function createAlley(renderer, { base = './alley/', links = [], onL
   await Promise.all([document.fonts.load('900 60px Doto'), document.fonts.load('700 60px "Ace Display"')]).catch(() => {});
   const DISPLAY = '"Ace Display", "Helvetica Neue", Arial, sans-serif';
   const fat = (x, str, cx, cy, size, k = .030) => { x.font = `900 ${size}px Doto, monospace`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = size * k; x.lineJoin = 'miter'; x.fillText(str, cx, cy); x.strokeText(str, cx, cy); };
-  // black lacquer, thin brass line, ivory letters, lit from a small lamp on top
-  function board(word, y0, size, step, lion) {
+  // black lacquer, thin brass line, an old Persian flag (0 = the eagle of Cyrus, 1 = griffin), ivory letters, lit from a small lamp on top. Flag, first and last letter sit on the same lines on both boards
+  function board(word, flag) {
     const c = document.createElement('canvas'); c.width = 512; c.height = 1792; const x = c.getContext('2d');
     x.fillStyle = '#0b0807'; x.fillRect(0, 0, 512, 1792);
     for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(255,220,180,${rand() * .022})`; x.fillRect(rand() * 512, 0, 1 + rand() * 2, 1792); }
     x.strokeStyle = '#b98a4a'; x.lineWidth = 5; x.strokeRect(34, 34, 444, 1724); x.strokeStyle = 'rgba(185,138,74,.45)'; x.lineWidth = 2; x.strokeRect(50, 50, 412, 1692);
-    if (lion) { const e = document.createElement('canvas'); e.width = 300; e.height = 277; const y = e.getContext('2d'); y.drawImage(emblem, 398, 176, 256, 236, 0, 0, 300, 277); y.globalCompositeOperation = 'source-atop'; y.globalAlpha = .55; y.fillStyle = '#d49a4e'; y.fillRect(0, 0, 300, 277); y.globalAlpha = 1; y.globalCompositeOperation = 'multiply'; y.drawImage(emblem, 398, 176, 256, 236, 0, 0, 300, 277); y.globalCompositeOperation = 'destination-in'; y.drawImage(emblem, 398, 176, 256, 236, 0, 0, 300, 277); x.drawImage(e, 106, 112); }
-    x.fillStyle = '#f3e7d2'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `700 ${size}px ${DISPLAY}`; [...word].forEach((ch, i) => x.fillText(ch, 256, y0 + i * step));
+    x.drawImage(flags, flag * 600, 0, 600, 600, 72, 84, 368, 368);
+    const y0 = 568, y1 = 1628, step = (y1 - y0) / (word.length - 1);
+    x.fillStyle = '#f3e7d2'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `700 184px ${DISPLAY}`; [...word].forEach((ch, i) => x.fillText(ch, 256, y0 + i * step));
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
   }
   const boards = [
-    { x: -1.68, z: -9.4, ry: .30, tex: board('UNIQUE', 548, 196, 210, true) },
-    { x: 1.98, z: -9.7, ry: -.32, tex: board('ARTWORK', 218, 196, 227, false) },
+    { x: -1.80, z: -9.4, ry: .30, tex: board('UNIQUE', 0) },
+    { x: 1.74, z: -9.4, ry: -.30, tex: board('ARTWORK', 1) },
   ];
   const dark = new THREE.MeshBasicMaterial({ color: 0x030405 });
   boards.forEach((b, i) => {
-    const w = .55, h = 1.925, top = 1.34, o = b.o = new THREE.Group(); o.position.set(b.x, top + .22, b.z); o.rotation.y = b.ry; scene.add(o);
+    const w = .55, h = 1.925, top = 1.245, o = b.o = new THREE.Group(); o.position.set(b.x, top + .22, b.z); o.rotation.y = b.ry; scene.add(o);
     const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, .09), dark); box.position.y = -h / 2 - .22; o.add(box);
     const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ uniforms: { map: { value: b.tex }, uTime, uK: { value: i * 7.7 } },
       vertexShader: `varying vec2 vUv;varying vec3 vW;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
@@ -208,7 +209,7 @@ export async function createAlley(renderer, { base = './alley/', links = [], onL
     face.position.set(0, -h / 2 - .22, .047); o.add(face);
     const hood = new THREE.Mesh(new THREE.BoxGeometry(w * .78, .035, .10), dark); hood.position.set(0, -.185, .115); o.add(hood);
     const bulb = new THREE.Mesh(new THREE.BoxGeometry(w * .72, .012, .05), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.15, .66, .26) })); bulb.position.set(0, -.206, .118); o.add(bulb);
-    for (const s of [-1, 1]) { const rod = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .5, 6), dark); rod.position.set(s * w * .36, .02, 0); o.add(rod); }
+    for (const s of [-1, 1]) { const rod = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .9, 6), dark); rod.position.set(s * w * .36, .22, 0); o.add(rod); }
     uS.value[i].set(b.x * .90, top - .15, b.z + .40, .55); uSC.value[i].set(.85, .50, .22);
   });
 
