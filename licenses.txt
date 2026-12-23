@@ -2,7 +2,7 @@ Unique Artwork, aCe portfolio: parts made by others
 
 Robot arms in the factory: Franka Emika Panda meshes, Franka Robotics GmbH, via google-deepmind/mujoco_menagerie. Apache License 2.0. Changed: simplified, repainted, animated.
 Props and textures in the rooms, the factory and the city: Poly Haven (polyhaven.com), CC0.
-Flag of Cyrus on the UNIQUE board: "Standard of Cyrus the Great (Blue)" by Sodacan, Wikimedia Commons, public domain. Changed: colours, line weight.
+Eagle of Cyrus on the UNIQUE board: after "Standard of Cyrus the Great (Blue)" by Sodacan, Wikimedia Commons, public domain. Changed: only the eagle, in brass.
 3D engine: three.js, MIT License.
 Font Doto: Copyright 2024 The Doto Project Authors (https://github.com/oliverlalan/Doto). SIL Open Font License 1.1.
 Font Archivo: Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo). SIL Open Font License 1.1.
